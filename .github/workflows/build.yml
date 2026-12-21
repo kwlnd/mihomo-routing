@@ -2,7 +2,7 @@ name: build
 
 on:
   schedule:
-    - cron: "17 3 * * *"
+    - cron: "17 3 * * 0"
   push:
     branches: [main]
     paths:
@@ -81,3 +81,4 @@ jobs:
       - name: Fail if a list was not built
         if: steps.build.outcome == 'failure'
         run: exit 1
+
