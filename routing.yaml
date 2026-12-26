@@ -110,6 +110,7 @@ proxy-groups:
     type: select
     proxies:
       - Обход блокировок
+      - Без VPN
 
   - name: По умолчанию
     icon: https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/default.png
