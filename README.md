@@ -3,8 +3,6 @@
 <p>
   <img src="https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/bypass.png" width="44" alt="">&nbsp;&nbsp;
   <img src="https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/youtube.png" width="44" alt="">&nbsp;&nbsp;
-  <img src="https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/discord.png" width="44" alt="">&nbsp;&nbsp;
-  <img src="https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/telegram-plane.png" width="44" alt="">&nbsp;&nbsp;
   <img src="https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/default.png" width="44" alt="">
 </p>
 
@@ -31,11 +29,11 @@
 flowchart LR
     T([Соединение]) --> R{Правила}
     R -->|реклама и трекеры| X[Блокировка]
-    R -->|YouTube · Telegram · Discord| S[Своя группа<br>на каждый сервис]
-    R -->|заблокированное в РФ<br>нейросети| P[Обход блокировок]
+    R -->|YouTube| S[Выбор сервера YouTube]
+    R -->|заблокированное в РФ<br>Discord · Telegram · нейросети| P[Обход блокировок]
     R -->|российские сайты и приложения<br>торренты · локальная сеть| D[Без VPN]
     R -->|всё остальное| M[По умолчанию]
-    S --> P
+    S -.->|по умолчанию| P
     M -.->|выбор пользователя| D
     M -.-> P
 ```
@@ -44,10 +42,8 @@ flowchart LR
 
 | | Группа | Что туда попадает |
 |:-:|---|---|
-| <img src="https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/bypass.png" width="22" alt=""> | **Обход блокировок** | Re:filter, списки ITDog, нейросети, свои домены из `lists/proxy.txt` |
+| <img src="https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/bypass.png" width="22" alt=""> | **Обход блокировок** | Discord, Telegram, Re:filter, списки ITDog, нейросети, свои домены из `lists/proxy.txt` |
 | <img src="https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/youtube.png" width="22" alt=""> | **YouTube** | домены и приложение YouTube |
-| <img src="https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/discord.png" width="22" alt=""> | **Discord** | домены, голосовые серверы и приложение |
-| <img src="https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/telegram-plane.png" width="22" alt=""> | **Telegram** | домены, подсети и клиенты Telegram |
 | <img src="https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/default.png" width="22" alt=""> | **По умолчанию** | всё, что не попало в правила; из коробки идёт напрямую |
 
 ## Быстрый старт
@@ -63,9 +59,11 @@ flowchart LR
 
 ### Как работают переключатели
 
-По умолчанию Telegram, Discord и YouTube следуют за группой «Обход блокировок». Чтобы изменить маршрут только для одного сервиса, выберите сервер в его группе. Выбор действует на новые соединения. Для проверки переподключите приложение. Сайт проверки IP в браузере покажет маршрут самого сайта.
+По умолчанию YouTube использует «Обход блокировок». В группе YouTube можно выбрать другой сервер для видео. Остальные сервисы Google, включая вход в аккаунт, остаются на общем маршруте.
 
-Правила DNS этих сервисов стоят перед общими списками. Для соединений по IP, например в Telegram Desktop, выбор группы определяется подсетью или процессом. Известные адреса и домены Telegram проверяются до блокировки UDP на порту 443.
+Telegram и Discord используют «Обход блокировок». Выбор этой группы распространяется на их домены, DNS, подсети Telegram, голосовые серверы Discord и правила для приложений. Известные адреса и домены Telegram проверяются до блокировки UDP на порту 443.
+
+Изменения действуют на новые соединения. Для проверки переподключите приложение. Сайт проверки IP в браузере покажет маршрут самого сайта.
 
 «Автовыбор» использует `fallback` и выбирает первый доступный сервер в порядке подписки. Remnawave может перемешать этот порядок. «По умолчанию» применяется только к трафику, который не подошёл под другие правила.
 
@@ -77,7 +75,7 @@ flowchart LR
 |---|---|
 | [`lists/proxy.txt`](lists/proxy.txt) | через прокси |
 | [`lists/direct.txt`](lists/direct.txt) | напрямую |
-| [`lists/telegram.txt`](lists/telegram.txt) | в группу Telegram |
+| [`lists/telegram.txt`](lists/telegram.txt) | через «Обход блокировок» |
 
 ```text
 +.example.com    домен со всеми поддоменами

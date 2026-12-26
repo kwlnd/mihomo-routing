@@ -72,12 +72,9 @@ dns:
       - https://8.8.8.8/dns-query#Обход блокировок
       - https://94.140.14.14/dns-query#Обход блокировок
     # Первое совпадение определяет DNS. Сервисы идут перед Google, ITDog и Re:filter.
-    rule-set:telegram-домены,telegram-домены-мои:
-      - https://8.8.8.8/dns-query#Telegram
-      - https://94.140.14.14/dns-query#Telegram
-    rule-set:discord-домены:
-      - https://8.8.8.8/dns-query#Discord
-      - https://94.140.14.14/dns-query#Discord
+    rule-set:telegram-домены,telegram-домены-мои,discord-домены:
+      - https://8.8.8.8/dns-query#Обход блокировок
+      - https://94.140.14.14/dns-query#Обход блокировок
     rule-set:youtube:
       - https://8.8.8.8/dns-query#YouTube
       - https://94.140.14.14/dns-query#YouTube
@@ -113,19 +110,6 @@ proxy-groups:
     type: select
     proxies:
       - Обход блокировок
-
-  - name: Discord
-    icon: https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/discord.png
-    type: select
-    proxies:
-      - Обход блокировок
-
-  - name: Telegram
-    icon: https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/telegram-plane.png
-    type: select
-    proxies:
-      - Обход блокировок
-      - Без VPN
 
   - name: По умолчанию
     icon: https://cdn.jsdelivr.net/gh/kwlnd/mihomo-routing@assets/icons/flat/default.png
@@ -445,16 +429,16 @@ rules:
   - RULE-SET,российские-приложения,Без VPN
 
   # Подсети и домены Telegram имеют приоритет и для UDP на порту 443.
-  - RULE-SET,telegram-адреса,Telegram,no-resolve
-  - RULE-SET,telegram-адреса-доп,Telegram,no-resolve
-  - RULE-SET,telegram-домены,Telegram
-  - RULE-SET,telegram-домены-мои,Telegram
+  - RULE-SET,telegram-адреса,Обход блокировок,no-resolve
+  - RULE-SET,telegram-адреса-доп,Обход блокировок,no-resolve
+  - RULE-SET,telegram-домены,Обход блокировок
+  - RULE-SET,telegram-домены-мои,Обход блокировок
 
   # Блокируем оставшийся UDP на порту 443, включая QUIC.
   - RULE-SET,quic,REJECT
 
   # Домены сервисов раньше общих суффиксов .ua и googleapis.com.
-  - RULE-SET,discord-домены,Discord
+  - RULE-SET,discord-домены,Обход блокировок
   - RULE-SET,youtube,YouTube
 
   # Свой список доменов в обход (lists/proxy.txt)
@@ -469,19 +453,19 @@ rules:
   - PROCESS-NAME-REGEX,(?i).*youtube.*,YouTube
 
   # Клиенты Telegram и сторонние сервисы
-  - DOMAIN-REGEX,.*nicegram.*,Telegram
-  - PROCESS-NAME-REGEX,(?i).*ayugram.*,Telegram
-  - PROCESS-NAME-REGEX,(?i).*telegram.*,Telegram
-  - PROCESS-NAME-REGEX,(?i).*nekogram.*,Telegram
-  - PROCESS-NAME-REGEX,(?i).*nagram.*,Telegram
-  - PROCESS-NAME-REGEX,(?i).*nekox.*,Telegram
+  - DOMAIN-REGEX,.*nicegram.*,Обход блокировок
+  - PROCESS-NAME-REGEX,(?i).*ayugram.*,Обход блокировок
+  - PROCESS-NAME-REGEX,(?i).*telegram.*,Обход блокировок
+  - PROCESS-NAME-REGEX,(?i).*nekogram.*,Обход блокировок
+  - PROCESS-NAME-REGEX,(?i).*nagram.*,Обход блокировок
+  - PROCESS-NAME-REGEX,(?i).*nekox.*,Обход блокировок
 
   # Discord
-  - AND,((RULE-SET,cloudflare-адреса),(NETWORK,udp),(DST-PORT,19200-19500)),Discord
-  - AND,((RULE-SET,cloudflare-адреса),(NETWORK,udp),(DST-PORT,50000-50100)),Discord
-  - AND,((RULE-SET,discord-голос-адреса),(NETWORK,udp),(DST-PORT,50000-50100)),Discord
-  - PROCESS-NAME-REGEX,(?i).*discord.*,Discord
-  - PROCESS-NAME-REGEX,(?i).*vesktop.*,Discord
+  - AND,((RULE-SET,cloudflare-адреса),(NETWORK,udp),(DST-PORT,19200-19500)),Обход блокировок
+  - AND,((RULE-SET,cloudflare-адреса),(NETWORK,udp),(DST-PORT,50000-50100)),Обход блокировок
+  - AND,((RULE-SET,discord-голос-адреса),(NETWORK,udp),(DST-PORT,50000-50100)),Обход блокировок
+  - PROCESS-NAME-REGEX,(?i).*discord.*,Обход блокировок
+  - PROCESS-NAME-REGEX,(?i).*vesktop.*,Обход блокировок
 
   # Spotify
   - RULE-SET,spotify,Обход блокировок
