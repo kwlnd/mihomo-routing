@@ -78,9 +78,12 @@ ru_apps() {
 # Дополнительные подсети Telegram: официальный список, AS44893 и вручную добавленные подсети
 telegram_extra_ips() {
   {
-    fetch https://core.telegram.org/resources/cidr.txt &&
-      fetch https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/asn/AS44893.list &&
-      printf '%s\n' 139.59.210.98/32 5.28.192.0/18 91.108.0.0/16 109.239.140.0/24 2001:b28:f23c::/47 2a0a:f280::/29
+    # У источника может не быть перевода строки в конце файла.
+    fetch https://core.telegram.org/resources/cidr.txt || return 1
+    printf '\n'
+    fetch https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/asn/AS44893.list || return 1
+    printf '\n'
+    printf '%s\n' 139.59.210.98/32 5.28.192.0/18 91.108.0.0/16 109.239.140.0/24 2001:b28:f23c::/47 2a0a:f280::/29
   } | grep -E '^[0-9A-Fa-f:.]+/[0-9]+$'
 }
 

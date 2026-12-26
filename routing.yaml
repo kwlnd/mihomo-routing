@@ -1,17 +1,8 @@
 mixed-port: 7890
-allow-lan: true
-bind-address: "*"
-lan-allowed-ips: # Разрешённые ip для подключения к lan
+allow-lan: false
+bind-address: "127.0.0.1"
+lan-allowed-ips: # Только это устройство, даже если клиент переопределит allow-lan
   - 127.0.0.0/8
-  - 10.0.0.0/8
-  - 172.16.0.0/12
-  - 192.168.0.0/16
-  - ::1/128
-  - fc00::/7
-authentication: # Логин и пароль для подключений к прокси из локальной сети. Обязательно поменяйте!
-  - "user:CHANGE_ME"
-skip-auth-prefixes: # С самого устройства пароль не нужен
-  - 127.0.0.1/8
   - ::1/128
 tcp-concurrent: true
 enable-process: true
@@ -80,15 +71,13 @@ dns:
     raw.githubusercontent.com,cdn.jsdelivr.net,github.com:
       - https://8.8.8.8/dns-query#Обход блокировок
       - https://94.140.14.14/dns-query#Обход блокировок
-    # DNS для заблокированных ресурсов идёт через то, что выбрано в «Обход блокировок».
-    rule-set:заблокированные-itdog,заблокированные-refilter,мои-в-обход,порно,нейросети,speedtest,spotify,whatsapp,signal,viber:
-      - https://1.1.1.1/dns-query#Обход блокировок # Cloudflare DNS
-      - https://8.8.8.8/dns-query#Обход блокировок
-    # DNS для Discord, DNS запросы будут идти через то, что выбрано в "Discord"
+    # Первое совпадение определяет DNS. Сервисы идут перед Google, ITDog и Re:filter.
+    rule-set:telegram-домены,telegram-домены-мои:
+      - https://8.8.8.8/dns-query#Telegram
+      - https://94.140.14.14/dns-query#Telegram
     rule-set:discord-домены:
       - https://8.8.8.8/dns-query#Discord
       - https://94.140.14.14/dns-query#Discord
-    # DNS для доменов Youtube, DNS запросы будут идти через то, что выбрано в "Youtube"
     rule-set:youtube:
       - https://8.8.8.8/dns-query#YouTube
       - https://94.140.14.14/dns-query#YouTube
@@ -96,10 +85,9 @@ dns:
     rule-set:google:
       - https://1.1.1.1/dns-query#Обход блокировок
       - https://8.8.8.8/dns-query#Обход блокировок
-    # DNS для доменов Telegram, DNS запросы будут идти через то, что выбрано в "Telegram"
-    rule-set:telegram-домены,telegram-домены-мои:
-      - https://8.8.8.8/dns-query#Telegram
-      - https://94.140.14.14/dns-query#Telegram
+    rule-set:заблокированные-itdog,заблокированные-refilter,мои-в-обход,порно,нейросети,speedtest,spotify,whatsapp,signal,viber:
+      - https://1.1.1.1/dns-query#Обход блокировок
+      - https://8.8.8.8/dns-query#Обход блокировок
     # DNS для RU сайтов идёт напрямую, как и сами ресурсы.
     rule-set:мои-напрямую,российские-домены:
       - https://77.88.8.8/dns-query#Без VPN
@@ -456,8 +444,18 @@ rules:
   # Российские android-приложения
   - RULE-SET,российские-приложения,Без VPN
 
-  # Делаем REJECT QUIC
+  # Подсети и домены Telegram имеют приоритет и для UDP на порту 443.
+  - RULE-SET,telegram-адреса,Telegram,no-resolve
+  - RULE-SET,telegram-адреса-доп,Telegram,no-resolve
+  - RULE-SET,telegram-домены,Telegram
+  - RULE-SET,telegram-домены-мои,Telegram
+
+  # Блокируем оставшийся UDP на порту 443, включая QUIC.
   - RULE-SET,quic,REJECT
+
+  # Домены сервисов раньше общих суффиксов .ua и googleapis.com.
+  - RULE-SET,discord-домены,Discord
+  - RULE-SET,youtube,YouTube
 
   # Свой список доменов в обход (lists/proxy.txt)
   - RULE-SET,мои-в-обход,Обход блокировок
@@ -466,18 +464,12 @@ rules:
 
   # -----
 
-  # YouTube
-  - RULE-SET,youtube,YouTube
   # Остальные сервисы Google, в том числе запросы приложения YouTube к аккаунтам и API
   - RULE-SET,google,Обход блокировок
   - PROCESS-NAME-REGEX,(?i).*youtube.*,YouTube
 
-  # Telegram
-  - RULE-SET,telegram-адреса,Telegram,no-resolve
-  - RULE-SET,telegram-домены,Telegram
-  - RULE-SET,telegram-домены-мои,Telegram
+  # Клиенты Telegram и сторонние сервисы
   - DOMAIN-REGEX,.*nicegram.*,Telegram
-  - RULE-SET,telegram-адреса-доп,Telegram,no-resolve
   - PROCESS-NAME-REGEX,(?i).*ayugram.*,Telegram
   - PROCESS-NAME-REGEX,(?i).*telegram.*,Telegram
   - PROCESS-NAME-REGEX,(?i).*nekogram.*,Telegram
@@ -488,7 +480,6 @@ rules:
   - AND,((RULE-SET,cloudflare-адреса),(NETWORK,udp),(DST-PORT,19200-19500)),Discord
   - AND,((RULE-SET,cloudflare-адреса),(NETWORK,udp),(DST-PORT,50000-50100)),Discord
   - AND,((RULE-SET,discord-голос-адреса),(NETWORK,udp),(DST-PORT,50000-50100)),Discord
-  - RULE-SET,discord-домены,Discord
   - PROCESS-NAME-REGEX,(?i).*discord.*,Discord
   - PROCESS-NAME-REGEX,(?i).*vesktop.*,Discord
 
