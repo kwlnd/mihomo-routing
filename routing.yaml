@@ -67,6 +67,9 @@ dns:
     # Блокировка рекламы (опционально)
     rule-set:реклама:
       - rcode://success
+    rule-set:mail-ru:
+      - https://77.88.8.8/dns-query#Без VPN
+      - https://8.8.8.8/dns-query#Без VPN
     # DNS для сайтов с файлами правил
     raw.githubusercontent.com,cdn.jsdelivr.net,github.com:
       - https://8.8.8.8/dns-query#Обход блокировок
@@ -141,6 +144,13 @@ proxy-groups:
     lazy: true
 
 rule-providers:
+  mail-ru:
+    type: inline
+    behavior: domain
+    payload:
+      - +.mail.ru
+      - +.imgsmail.ru
+      - login.vk.ru
   российские-домены:
     type: http
     proxy: Обход блокировок
@@ -437,6 +447,9 @@ rules:
 
   # Блокируем оставшийся UDP на порту 443, включая QUIC.
   - RULE-SET,quic,REJECT
+
+  # Почта, облако, статика и вход Mail имеют приоритет над правилами приложений и общими списками.
+  - RULE-SET,mail-ru,Без VPN
 
   # Домены сервисов раньше общих суффиксов .ua и googleapis.com.
   - RULE-SET,discord-домены,Обход блокировок
